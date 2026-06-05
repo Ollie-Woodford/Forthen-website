@@ -95,4 +95,36 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   wireForm("contactForm", "contactStatus", "Thank you. Your message has been sent, we will reply shortly.");
+
+  // Hiring form: submit with fetch so the CV file is included, then send the
+  // visitor to the thank-you page via a relative path. This works on any
+  // domain (localhost, the vercel.app URL, and forthen.uk) and does not depend
+  // on FormSubmit's own redirect.
+  (function () {
+    var form = document.getElementById("hiringForm");
+    var status = document.getElementById("hiringStatus");
+    if (!form) return;
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = form.querySelector("button[type=submit]");
+      var original = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+      if (status) { status.textContent = ""; status.className = "form-status"; }
+
+      fetch(form.action, { method: "POST", body: new FormData(form), mode: "no-cors" })
+        .then(function () {
+          window.location.href = "thankyou.html";
+        })
+        .catch(function () {
+          btn.disabled = false;
+          btn.textContent = original;
+          if (status) {
+            status.textContent = "Something went wrong. Please email us at ollie@forthen.uk.";
+            status.className = "form-status err";
+          }
+        });
+    });
+  })();
 });
